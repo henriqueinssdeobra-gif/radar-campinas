@@ -13,6 +13,8 @@ UA = "RadarCampinas/1.0 (projeto civico independente; github.com/henriqueinssdeo
 SAIDA = os.environ.get("SAIDA", "dados.json")
 WORKERS = 4
 PARTIDOS = {"REPUB": "REPUBLICANOS", "CIDAD": "CIDADANIA"}
+PORTAL = "https://transparencia.campinas.sp.leg.br/api/v1"
+POR_VEREADOR = 40  # propostas mais recentes mostradas em cada ficha
 
 
 def get(url, tentativas=6):
@@ -44,17 +46,24 @@ def tipo(s):
 
 
 def classificar(s, e):
+    """mel = pedido de melhoria (Indicação); cob = pergunta/cobrança ao Executivo;
+    hom = homenagem; lei = proposta de lei; out = o resto (pedidos regimentais
+    como urgência e arquivamento, moções de apelo ou protesto, contas, etc.)."""
     t, e = tipo(s), e or ""
     if t == "Indicação":
         return "hom" if re.search(r"denomina|t[ií]tulo de cidad|medalha", e, re.I) else "mel"
     if t == "Requerimento":
-        return "hom" if re.search(r"aplauso|parabeniz|congratul|pesar|homenage|voto de", e, re.I) else "cob"
+        if re.search(r"aplauso|parabeniz|congratul|pesar|homenage|voto de|denomina", e, re.I):
+            return "hom"
+        if re.search(r"informa[cç][õo]es|encaminhamento (de|do|dos|das)? ?(documento|of[ií]cio|c[óo]pia|relat)|entrega d|esclarecimento|provid[êe]ncias", e, re.I):
+            return "cob"
+        return "out"
     if t == "Moção":
-        return "hom"
+        return "hom" if re.search(r"aplauso|pesar|congratul|parabeniz|homenage|louvor|voto de", e, re.I) else "out"
     if re.match(r"Projeto de Lei|Proposta de Emenda", t):
-        return "hom" if re.search(r"t[ií]tulo de cidad|medalha|denomina|institui o dia|dia municipal|semana|comemorativ", e, re.I) else "lei"
+        return "hom" if re.search(r"t[ií]tulo de cidad|medalha|denomina|institui[^.]{0,80}calend[aá]rio|institui o dia|institui a semana|dia municipal|\bsemana\b|comemorativ", e, re.I) else "lei"
     if t == "Projeto de Decreto Legislativo":
-        return "hom" if re.search(r"t[ií]tulo|medalha|comenda|honor|diploma|cidad", e, re.I) else "out"
+        return "hom" if re.search(r"t[ií]tulo|medalha|comenda|honor|honra|m[eé]rito|diploma|cidad", e, re.I) else "out"
     if t == "Projeto de Resolução":
         return "out"
     return None
@@ -120,6 +129,31 @@ def extrair_bairro(e):
     if not b or re.search(r"\d{3,}|^N[ºO°]", b, re.I) or len(b) < 4:
         return None
     return titulo(re.sub(r"^(no |do |na |da )", "", b, flags=re.I))
+
+
+def despesas(anos):
+    """Despesas por vereador no Portal da Transparência. Devolve (G, ref) ou None.
+
+    G: {id do vereador no SAPL: [pessoal do gabinete R$, combustível R$, material
+    de escritório R$, cópias (páginas)]}. ref: último mês com folha de gabinete.
+    """
+    G, ref = {}, ""
+
+    def soma(linhas, i, campo):
+        for x in linhas:
+            sid = (x.get("vereador") or {}).get("idSAPL")
+            if sid:
+                G.setdefault(sid, [0.0, 0.0, 0.0, 0.0])[i] += float(x.get(campo) or 0)
+
+    desp = PORTAL + "/despesas-parlamentares-e-administrativas/"
+    for ano in anos:
+        gab = get(f"{PORTAL}/recursos-humanos/despesas-com-funcionarios-por-gabinete/?ano={ano}")
+        soma(gab, 0, "total_mes")
+        ref = max([ref] + [x["data_referencia"] for x in gab])
+        soma(get(f"{desp}despesas-com-combustivel-por-vereador/filtro-por-vereador-ano/?ano={ano}"), 1, "custo_total")
+        soma(get(f"{desp}despesas-com-material-de-escritorio-por-vereador/filtro-por-vereador-ano/?ano={ano}"), 2, "custo_total")
+        soma(get(f"{desp}despesas-com-reprografia-por-vereador/filtro-por-vereador-ano/?ano={ano}"), 3, "quantidade")
+    return {k: [round(x) for x in v] for k, v in G.items()}, ref[:7]
 
 
 def main():
@@ -215,6 +249,14 @@ def main():
         aut = dict(ex.map(autorias, pids))
     print("autorias ok", flush=True)
 
+    # --- despesas (Portal da Transparência). Se falhar, o resto da coleta segue.
+    try:
+        G, G_ref = despesas(range(int(leg_ini[:4]), int(hoje[:4]) + 1))
+        print("despesas ok:", len(G), "vereadores, folha até", G_ref, flush=True)
+    except Exception as e:  # noqa
+        G, G_ref = None, ""
+        print("AVISO: despesas não coletadas:", e, flush=True)
+
     # --- agregação
     cidade = {"mel": 0, "cob": 0, "hom": 0, "lei": 0, "out": 0}
     cat = {}
@@ -274,8 +316,26 @@ def main():
                    v.get("Presidente não vota", 0) + v.get("Não Votou", 0)]])
     V.sort(key=lambda r: -sum(r[6]))
 
+    # propostas mais recentes de cada vereador (para a ficha)
+    ordem = sorted((i for i, c in classe.items() if c), key=lambda i: (mat[i][2], i), reverse=True)
+    PV = {p: [] for p in pids}
+    for i in ordem:
+        for p in inv.get(i, ()):
+            if len(PV[p]) < POR_VEREADOR:
+                PV[p].append([i, mat[i][0], mat[i][1][:220].capitalize(), mat[i][2], classe[i]])
+    PV = {str(p): v for p, v in PV.items()}
+
     dados = {"coleta": hoje, "votac": len(votacoes), "city": cidade,
-             "cat": sorted(cat.items(), key=lambda x: -x[1]), "v": V, "B": B, "R": R, "L": L}
+             "cat": sorted(cat.items(), key=lambda x: -x[1]), "v": V, "B": B, "R": R, "L": L, "P": PV}
+    antigo = json.load(open(SAIDA, encoding="utf-8")) if os.path.exists(SAIDA) else None
+    if G is not None and (len(G) < 30 or sum(v[0] for v in G.values()) <= 0):
+        print("AVISO: despesas do portal estranhas, descartadas", flush=True)
+        G = None
+    if G:
+        dados["G"] = {str(k): v for k, v in G.items()}
+        dados["G_ref"] = G_ref
+    elif antigo and antigo.get("G"):
+        dados["G"], dados["G_ref"] = antigo["G"], antigo.get("G_ref", "")  # mantém a última boa
 
     # --- verificações: se algo estiver estranho, não publica
     problemas = []
@@ -285,8 +345,7 @@ def main():
     if len(votacoes) < 50: problemas.append(f"poucas votações: {len(votacoes)}")
     if sum(sum(r[6]) for r in V) < total * 0.5: problemas.append("autorias não batem com as matérias")
     if len(B) < 20: problemas.append("poucos bairros")
-    if os.path.exists(SAIDA):
-        antigo = json.load(open(SAIDA, encoding="utf-8"))
+    if antigo:
         ta = sum(antigo["city"].values())
         if total < ta * 0.95: problemas.append(f"matérias caíram de {ta} para {total}")
         if len(votacoes) < antigo["votac"] * 0.95: problemas.append("votações caíram")
