@@ -150,7 +150,7 @@ footer{padding:36px 0 60px;border-top:1px solid var(--line);color:var(--mut);fon
   <h2>De onde vêm os números</h2>
   <div class="tr">
     <div class="card"><h3>Fonte</h3><p>Propostas e votos: sistema legislativo (SAPL) da Câmara Municipal de Campinas. Gastos: Portal da Transparência da Câmara. Cada crachá tem link para a ficha oficial e cada proposta abre na Câmara.</p></div>
-    <div class="card"><h3>Homenagem ou trabalho</h3><p>Separamos pelo tipo do documento e por palavras do texto, com a mesma regra para todos. Indicação vira pedido de melhoria. Requerimento que pede informações ou documentos vira pergunta ou cobrança; o que dá nome a rua ou aplaude alguém vira homenagem; o resto (urgência, arquivamento, pauta, criação de frente parlamentar) vai para Outros. Moção de aplauso ou pesar e título de cidadão viram homenagem; moção de apelo ou protesto vai para Outros. Projetos de lei viram proposta de lei, exceto nome de rua e datas comemorativas. Casos duvidosos podem cair no grupo errado.</p></div>
+    <div class="card"><h3>Homenagem ou trabalho</h3><p>Separamos pelo tipo do documento e por palavras do texto, com a mesma regra para todos. Indicação vira pedido de melhoria. Requerimento que pede informações ou documentos vira pergunta ou cobrança; o que dá nome a rua ou aplaude alguém vira homenagem; o resto (urgência, arquivamento, pauta, criação de frente parlamentar) vai para Outros. Emenda individual impositiva (o vereador destina verba do orçamento) tem grupo próprio. Moção de aplauso ou pesar e título de cidadão viram homenagem; moção de apelo ou protesto vai para Outros. Projetos de lei viram proposta de lei, exceto nome de rua e datas comemorativas. Casos duvidosos podem cair no grupo errado.</p></div>
     <div class="card"><h3>Votos</h3><p>Só votações em que o sistema registra o voto de cada um: <span id="nvot"></span> desde 2025. “Ausente” é o que o sistema anotou, sem explicar o motivo. Vereador que presidiu a sessão não vota.</p></div>
     <div class="card"><h3>Presença</h3><p>Não calculamos. O registro de presença do SAPL de Campinas está incompleto em muitas sessões, e tratar isso como falta seria injusto.</p></div>
     <div class="card"><h3>Como conferimos</h3><p>Comparamos 5 vereadores com a pesquisa pública da Câmara em 20 dez 2026: os totais batem com diferença de até 0,5% (por exemplo, 1.531 contra 1.539 para um deles). Em 5 votações testadas, os votos somam exatamente o placar oficial. Contamos cada proposta uma só vez, mesmo quando o sistema a repete. Também lemos uma amostra de requerimentos, moções e projetos: foi assim que achamos pedidos de urgência e arquivamento que estavam sendo contados como cobrança, e corrigimos.</p></div>
@@ -172,12 +172,12 @@ function fm(s){var p=s.split("-");return MES[+p[1]-1]+" "+p[0]}
 var RS=new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0});
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function norm(s){return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")}
-var C=P.city,tot=C.mel+C.cob+C.hom+C.lei+C.out;
+var C=P.city,tot=C.mel+C.cob+C.hom+C.lei+C.out+(C.emp||0);
 document.getElementById("stats").innerHTML=[[tot,"propostas apresentadas na Câmara desde 1º jan 2025"],[C.mel,"pedidos de melhoria nos bairros"],[C.hom,"homenagens"],[C.lei,"propostas de lei"]].map(function(x){return '<div class="stat"><b>'+F.format(x[0])+'</b><span>'+x[1]+'</span></div>'}).join("");
 document.getElementById("nvot").textContent=F.format(P.votac);
 document.getElementById("coleta").textContent="Dados da Câmara coletados em "+fd(P.coleta);
 // top 5
-var V=P.v.map(function(r){var g=r[6],v=r[7];return{id:r[0],n:r[1],pt:r[2],tit:r[3],ini:r[4],fim:r[5],g:g,tot:g[0]+g[1]+g[2]+g[3]+g[4],v:v,reg:v[0]+v[1]+v[2]+v[3]}});
+var V=P.v.map(function(r){var g=r[6],v=r[7];return{id:r[0],n:r[1],pt:r[2],tit:r[3],ini:r[4],fim:r[5],g:g,tot:g[0]+g[1]+g[2]+g[3]+g[4]+(g[5]||0),v:v,reg:v[0]+v[1]+v[2]+v[3]}});
 var s5=V.slice().sort(function(a,b){return b.tot-a.tot}).slice(0,5),mx=s5[0].tot;
 document.getElementById("top5").innerHTML=s5.map(function(o){return '<div class="bar"><span>'+esc(o.n)+' · '+esc(o.pt)+'</span><i><u style="width:'+(o.tot/mx*100)+'%"></u></i><em>'+F.format(o.tot)+'</em></div>'}).join("");
 var cm=P.cat[0][1];
@@ -207,12 +207,12 @@ function badges(){var l=V.slice().sort(SORTS[cur][1]);document.getElementById("b
  var sit=o.tit?"":"Suplente · ";var per="Mandato "+fm(o.ini)+(o.fim.slice(0,4)==="2028"?" em diante":" a "+fm(o.fim));
  return '<article class="badge"><div><h3>'+esc(o.n)+'</h3><div class="pt">'+esc(o.pt)+' · '+sit+per+'</div></div>'+
  '<div><div class="big">'+F.format(o.tot)+'</div><span class="pt">propostas desde a posse</span></div>'+
- '<div class="mini"><div><span>Pedidos de melhoria nos bairros</span><b>'+F.format(o.g[0])+'</b></div><div><span>Perguntas e cobranças</span><b>'+F.format(o.g[1])+'</b></div><div><span>Homenagens</span><b>'+F.format(o.g[2])+'</b></div><div><span>Propostas de lei</span><b>'+F.format(o.g[3])+'</b></div><div><span>Outros</span><b>'+F.format(o.g[4])+'</b></div></div>'+
+ '<div class="mini"><div><span>Pedidos de melhoria nos bairros</span><b>'+F.format(o.g[0])+'</b></div><div><span>Perguntas e cobranças</span><b>'+F.format(o.g[1])+'</b></div><div><span>Homenagens</span><b>'+F.format(o.g[2])+'</b></div><div><span>Propostas de lei</span><b>'+F.format(o.g[3])+'</b></div><div><span>Outros</span><b>'+F.format(o.g[4])+'</b></div><div><span>Emendas ao orçamento</span><b>'+F.format(o.g[5]||0)+'</b></div></div>'+
  (few?'<p class="pt" style="margin:0">Poucas votações com voto registrado ('+base+'). Pode ser período curto no cargo ou afastamento; o sistema não explica.</p>':
  '<div class="mini"><div><span>Votou sim</span><b>'+F.format(o.v[0])+'</b></div><div><span>Votou não</span><b>'+F.format(o.v[1])+'</b></div><div><span>Abstenção</span><b>'+F.format(o.v[2])+'</b></div><div><span>Registrado como ausente</span><b>'+F.format(o.v[3])+'</b></div>'+(o.v[4]?'<div><span>Presidiu (não vota)</span><b>'+F.format(o.v[4])+'</b></div>':'')+'</div>')+
  gastos(o)+propostas(o)+
  '<a class="btn" href="https://sapl.campinas.sp.leg.br/parlamentar/'+o.id+'" target="_blank" rel="noopener">Ficha oficial na Câmara ↗</a></article>'}).join("")}
-var ROT={mel:"Pedido de melhoria",cob:"Pergunta ou cobrança",hom:"Homenagem",lei:"Proposta de lei",out:"Outros"};
+var ROT={mel:"Pedido de melhoria",cob:"Pergunta ou cobrança",hom:"Homenagem",lei:"Proposta de lei",out:"Outros",emp:"Emenda ao orçamento"};
 function gastos(o){var g=P.G&&P.G[o.id];if(!g)return "";
  return '<div class="gast"><h4>Gastos do gabinete desde jan 2025 · folha de pessoal até '+fm(P.G_ref+"-01")+'</h4><div class="mini"><div><span>Pessoal do gabinete</span><b>'+RS.format(g[0])+'</b></div><div><span>Combustível</span><b>'+RS.format(g[1])+'</b></div><div><span>Material de escritório</span><b>'+RS.format(g[2])+'</b></div><div><span>Cópias impressas (páginas)</span><b>'+F.format(g[3])+'</b></div></div></div>'}
 function propostas(o){var l=P.P&&P.P[o.id];if(!l||!l.length)return "";

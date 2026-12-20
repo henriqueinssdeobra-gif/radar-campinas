@@ -50,6 +50,8 @@ def classificar(s, e):
     hom = homenagem; lei = proposta de lei; out = o resto (pedidos regimentais
     como urgência e arquivamento, moções de apelo ou protesto, contas, etc.)."""
     t, e = tipo(s), e or ""
+    if t in ("Emenda Individual Impositiva", "Emenda Impositiva"):
+        return "emp"  # emenda do vereador ao orçamento
     if t == "Indicação":
         return "hom" if re.search(r"denomina|t[ií]tulo de cidad|medalha", e, re.I) else "mel"
     if t == "Requerimento":
@@ -258,7 +260,7 @@ def main():
         print("AVISO: despesas não coletadas:", e, flush=True)
 
     # --- agregação
-    cidade = {"mel": 0, "cob": 0, "hom": 0, "lei": 0, "out": 0}
+    cidade = {"mel": 0, "cob": 0, "hom": 0, "lei": 0, "out": 0, "emp": 0}
     cat = {}
     classe = {}
     for i, (s, e, d) in mat.items():
@@ -297,21 +299,21 @@ def main():
     R = [[k[0], k[1], k[2], o["n"], len(o["v"]), o["a"], o["z"]] for k, o in R]
 
     nomes = {p: det[p]["nome_parlamentar"] for p in pids}
-    rotulo = {"mel": "Pedido de melhoria", "cob": "Pergunta ou cobrança", "hom": "Homenagem", "lei": "Proposta de lei", "out": "Outros"}
+    rotulo = {"mel": "Pedido de melhoria", "cob": "Pergunta ou cobrança", "hom": "Homenagem", "lei": "Proposta de lei", "out": "Outros", "emp": "Emenda ao orçamento"}
     recentes = sorted((i for i, c in classe.items() if c in ("mel", "cob", "hom", "lei")), key=lambda i: (mat[i][2], i), reverse=True)[:8]
     L = [[i, mat[i][0], mat[i][1].capitalize(), mat[i][2], rotulo[classe[i]], sorted(nomes[p] for p in inv.get(i, []))] for i in recentes]
 
     V = []
     for p in pids:
         ms = [m for m in mand if m["parlamentar"] == p]
-        g = {"mel": 0, "cob": 0, "hom": 0, "lei": 0, "out": 0}
+        g = {"mel": 0, "cob": 0, "hom": 0, "lei": 0, "out": 0, "emp": 0}
         for i in aut[p]:
             if classe.get(i):
                 g[classe[i]] += 1
         v = votos.get(p, {})
         V.append([p, nomes[p], part[p], 1 if any(m["titular"] for m in ms) else 0,
                   min(m["data_inicio_mandato"] for m in ms), max(m["data_fim_mandato"] for m in ms),
-                  [g["mel"], g["cob"], g["hom"], g["lei"], g["out"]],
+                  [g["mel"], g["cob"], g["hom"], g["lei"], g["out"], g["emp"]],
                   [v.get("Sim", 0), v.get("Não", 0), v.get("Abstenção", 0), v.get("Ausente", 0),
                    v.get("Presidente não vota", 0) + v.get("Não Votou", 0)]])
     V.sort(key=lambda r: -sum(r[6]))
