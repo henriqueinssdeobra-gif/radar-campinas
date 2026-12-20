@@ -20,7 +20,7 @@ concurrency:
 jobs:
   atualizar:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 150
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
@@ -35,7 +35,13 @@ jobs:
       - name: Coletar dados da Câmara
         id: coleta
         continue-on-error: true
-        run: python scripts/coletar.py
+        run: |
+          for i in 1 2 3; do
+            python scripts/coletar.py && exit 0
+            echo "tentativa $i falhou; espero 8 minutos"
+            sleep 480
+          done
+          exit 1
 
       - name: Guardar dados novos
         if: steps.coleta.outcome == 'success'

@@ -11,13 +11,13 @@ from urllib.request import Request, urlopen
 BASE = "https://sapl.campinas.sp.leg.br/api"
 UA = "RadarCampinas/1.0 (projeto civico independente; github.com/henriqueinssdeobra-gif/radar-campinas)"
 SAIDA = os.environ.get("SAIDA", "dados.json")
-WORKERS = 4
+WORKERS = 3
 PARTIDOS = {"REPUB": "REPUBLICANOS", "CIDAD": "CIDADANIA"}
 PORTAL = "https://transparencia.campinas.sp.leg.br/api/v1"
 POR_VEREADOR = 40  # propostas mais recentes mostradas em cada ficha
 
 
-def get(url, tentativas=6):
+def get(url, tentativas=8):
     if url.startswith("/"):
         url = BASE + url
     for i in range(tentativas):
@@ -28,7 +28,8 @@ def get(url, tentativas=6):
         except Exception as e:  # noqa
             if i == tentativas - 1:
                 raise RuntimeError(f"falhou: {url}: {e}")
-            time.sleep(1.5 * (i + 1))
+            # o servidor da Câmara às vezes derruba ou limita conexões: espera cada vez mais
+            time.sleep(min(90, 8 * (i + 1)) + (i * 0.37))
 
 
 def paginas(url):
