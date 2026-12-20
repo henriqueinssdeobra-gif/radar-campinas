@@ -43,7 +43,7 @@ def paginas(url):
 
 
 def tipo(s):
-    return re.sub(r" n[º°].*$", "", s)
+    return re.sub(r" (n[º°]|fls\.).*$", "", s)
 
 
 def classificar(s, e):
