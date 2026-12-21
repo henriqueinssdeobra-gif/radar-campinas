@@ -331,6 +331,12 @@ def main():
     dados = {"coleta": hoje, "votac": len(votacoes), "city": cidade,
              "cat": sorted(cat.items(), key=lambda x: -x[1]), "v": V, "B": B, "R": R, "L": L, "P": PV}
     antigo = json.load(open(SAIDA, encoding="utf-8")) if os.path.exists(SAIDA) else None
+    PRE = "https://sapl.campinas.sp.leg.br/media/sapl/public/parlamentar/"
+    dados["F"] = {str(p): det[p]["fotografia"][len(PRE):] for p in pids
+                  if (det[p].get("fotografia") or "").startswith(PRE)}
+    if antigo and antigo.get("F"):
+        for k, v in antigo["F"].items():
+            dados["F"].setdefault(k, v)  # foto que sumiu do sistema fica com a última boa
     if G is not None and (len(G) < 30 or sum(v[0] for v in G.values()) <= 0):
         print("AVISO: despesas do portal estranhas, descartadas", flush=True)
         G = None

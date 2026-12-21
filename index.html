@@ -8,8 +8,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Public+Sans:wght@400;600;700&display=swap">
 <style>
-:root{--ink:#0f1720;--mut:#5b6672;--line:#e6eaee;--bg:#fff;--soft:#f5f7f9;--acc:#0b6b4f;--acc2:#e8f4ef;--warn:#8a5a00;--warnbg:#fff6e0}
-@media(prefers-color-scheme:dark){:root{--ink:#eef2f5;--mut:#9aa6b2;--line:#27313b;--bg:#0e1419;--soft:#161d24;--acc:#4cc9a0;--acc2:#12261f;--warn:#f0c15a;--warnbg:#2a2210}}
+:root{--c1:#2563eb;--c2:#ea580c;--c3:#9333ea;--c4:#059669;--c5:#64748b;--c6:#db2777;--hero1:#eef4ff;--hero2:#fdf2f8;--ink:#0f1720;--mut:#5b6672;--line:#e6eaee;--bg:#fff;--soft:#f5f7f9;--acc:#0b6b4f;--acc2:#e8f4ef;--warn:#8a5a00;--warnbg:#fff6e0}
+@media(prefers-color-scheme:dark){:root{--c1:#6ea0ff;--c2:#ff9a5c;--c3:#c08bff;--c4:#34d399;--c5:#9aa6b2;--c6:#ff7ab8;--hero1:#14213d;--hero2:#2a1631;--ink:#eef2f5;--mut:#9aa6b2;--line:#27313b;--bg:#0e1419;--soft:#161d24;--acc:#4cc9a0;--acc2:#12261f;--warn:#f0c15a;--warnbg:#2a2210}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 "Public Sans",system-ui,sans-serif}
 h1,h2,h3{margin:0}a{color:inherit}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -24,37 +24,50 @@ h1,h2,h3{margin:0}a{color:inherit}
 .live{font-size:13px;color:var(--mut);display:flex;gap:8px;align-items:center}
 .dot{width:9px;height:9px;border-radius:50%;background:var(--acc)}
 .hero{padding:44px 0 28px}
+.hero-bg{background:linear-gradient(135deg,var(--hero1),var(--hero2));border-bottom:1px solid var(--line)}
+.cont{margin-top:26px;border-radius:28px;padding:22px 24px;color:#fff;background:linear-gradient(120deg,#1d4ed8,#7c3aed 55%,#db2777);box-shadow:0 10px 30px rgba(124,58,237,.25)}
+.cont small{display:flex;gap:8px;align-items:center;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;opacity:.95}
+.cont small i{width:9px;height:9px;border-radius:50%;background:#fff;animation:pulso 1.6s infinite}
+@keyframes pulso{50%{opacity:.25}}
+.cont b{display:block;font:800 clamp(34px,8vw,64px)/1.05 "Bricolage Grotesque",sans-serif;margin:8px 0 6px;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.cont p{margin:0;color:#fff;opacity:.92;font-size:14px;max-width:70ch}
+.cont a{color:#fff;font-weight:700}
+.avt{width:68px;height:68px;border-radius:50%;object-fit:cover;object-position:center top;flex:none;border:3px solid var(--c1);background:var(--soft)}
+.avs{width:30px;height:30px;border-radius:50%;object-fit:cover;object-position:center top;vertical-align:middle;margin-right:8px;border:2px solid var(--c1)}
+.bh{display:flex;gap:14px;align-items:center}
+.mini .k{display:flex;align-items:center;gap:7px}.mini .k::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--cc,var(--c5));flex:none}
 .hero h1{font:800 clamp(30px,6vw,52px)/1.05 "Bricolage Grotesque",sans-serif;letter-spacing:-.02em;max-width:18ch}
 .hero p{color:var(--mut);max-width:60ch;margin:14px 0 0}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:28px}
-.stat{border:1px solid var(--line);border-radius:24px;padding:20px}
+.stat{border:1px solid var(--line);border-top:6px solid var(--cc,var(--c1));border-radius:24px;padding:20px;background:var(--bg)}
 .stat b{display:block;font:800 clamp(28px,5vw,40px)/1 "Bricolage Grotesque",sans-serif}
 .stat span{color:var(--mut);font-size:14px}
 .note{background:var(--warnbg);color:var(--warn);border-radius:16px;padding:12px 16px;font-size:14px;margin-top:16px}
 section{padding:40px 0;border-top:1px solid var(--line)}
-.kick{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--acc);font-weight:700}
+.kick{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--c3);font-weight:700}
 section h2{font:800 clamp(26px,4.5vw,40px)/1.1 "Bricolage Grotesque",sans-serif;margin:6px 0 10px;letter-spacing:-.015em}
 .sub{color:var(--mut);max-width:62ch;margin:0 0 22px}
 .card{border:1px solid var(--line);border-radius:24px;padding:20px;background:var(--bg)}
 input[type=search]{width:100%;font:400 17px "Public Sans",sans-serif;padding:14px 16px;border:2px solid var(--ink);border-radius:16px;background:var(--bg);color:var(--ink)}
 .pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .pill{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:7px 14px;font:600 14px "Public Sans",sans-serif;cursor:pointer}
-.pill:hover,.pill[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.pill:hover,.pill[aria-pressed=true]{background:var(--c1);border-color:var(--c1);color:#fff}
 .res{margin-top:16px;display:grid;gap:8px}
 .row{display:flex;justify-content:space-between;gap:12px;align-items:center;border:1px solid var(--line);border-radius:16px;padding:12px 16px}
 .row b{font:800 20px "Bricolage Grotesque",sans-serif}
 .row a{font-size:13px;color:var(--acc);font-weight:600;white-space:nowrap}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
 .bar{display:grid;grid-template-columns:150px 1fr 64px;gap:10px;align-items:center;margin:9px 0;font-size:15px}
-.bar i{display:block;height:12px;border-radius:99px;background:var(--acc2);overflow:hidden}
-.bar i u{display:block;height:100%;background:var(--acc);border-radius:99px;text-decoration:none}
+.bar i{display:block;height:12px;border-radius:99px;background:var(--soft);overflow:hidden}
+.bar i u{display:block;height:100%;background:linear-gradient(90deg,var(--c1),var(--c3));border-radius:99px;text-decoration:none}
 .bar em{font-style:normal;text-align:right;font-weight:700}
 .rec{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
 .rep{border:1px solid var(--line);border-radius:24px;padding:18px}
-.rep .n{font:800 40px/1 "Bricolage Grotesque",sans-serif}.rep .n small{font:600 12px "Public Sans";color:var(--mut);margin-left:6px;letter-spacing:.08em}
+.rep{border-left:6px solid var(--c2)}
+.rep .n{font:800 40px/1 "Bricolage Grotesque",sans-serif;color:var(--c2)}.rep .n small{font:600 12px "Public Sans";color:var(--mut);margin-left:6px;letter-spacing:.08em}
 .rep h3{font:700 17px/1.3 "Public Sans";margin:8px 0 2px}
 .rep p{margin:0;color:var(--mut);font-size:14px}
-.tag{display:inline-block;background:var(--acc2);color:var(--acc);border-radius:99px;padding:3px 10px;font-size:12px;font-weight:700;margin-top:8px}
+.tag{display:inline-block;background:var(--soft);color:var(--c3);border-radius:99px;padding:3px 10px;font-size:12px;font-weight:700;margin-top:8px}
 .latest{display:grid;gap:12px}
 details.pv{border-top:1px solid var(--line);padding-top:10px}
 details.pv summary{cursor:pointer;font-weight:700;font-size:14px}
@@ -65,10 +78,10 @@ details.pv a{color:var(--acc);font-weight:600}
 .gast{border-top:1px solid var(--line);padding-top:10px}
 .gast h4{margin:0 0 6px;font:700 13px "Public Sans";color:var(--mut)}
 
-.prop{border:1px solid var(--line);border-radius:20px;padding:16px}
+.prop{border:1px solid var(--line);border-left:5px solid var(--c4);border-radius:20px;padding:16px}
 .prop p{margin:0 0 6px}.prop small{color:var(--mut)}
 .badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}
-.badge{border:1px solid var(--line);border-radius:24px;padding:18px;display:flex;flex-direction:column;gap:10px}
+.badge{border:1px solid var(--line);border-top:5px solid var(--c1);border-radius:24px;padding:18px;display:flex;flex-direction:column;gap:10px}
 .badge h3{font:800 20px/1.15 "Bricolage Grotesque"}
 .badge .pt{font-size:13px;color:var(--mut)}
 .big{font:800 34px/1 "Bricolage Grotesque"}
@@ -76,7 +89,7 @@ details.pv a{color:var(--acc);font-weight:600}
 .mini div{display:flex;justify-content:space-between;border-bottom:1px dashed var(--line);padding-bottom:4px}
 .mini div b{font-weight:700}
 .btn{margin-top:auto;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:9px 14px;font:600 14px "Public Sans";cursor:pointer;text-align:center;text-decoration:none}
-.btn:hover{background:var(--ink);color:var(--bg)}
+.btn:hover{background:var(--c1);border-color:var(--c1);color:#fff}
 .sort{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
 .tr{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
 .tr h3{font:700 16px "Public Sans";margin-bottom:4px}.tr p{margin:0;color:var(--mut);font-size:14.5px}
@@ -89,14 +102,15 @@ footer{padding:36px 0 60px;border-top:1px solid var(--line);color:var(--mut);fon
   <div class="live"><span class="dot"></span><span id="coleta">Dados da Câmara coletados em 20 dez 2026</span></div>
 </div></header>
 
-<main class="wrap">
-<div class="hero">
+<div class="hero-bg"><div class="wrap"><div class="hero">
   <h1>O que cada vereador de Campinas fez desde a posse.</h1>
   <p>Só dados oficiais do sistema da Câmara Municipal, com link para a fonte em cada vereador. Sem nota, sem opinião: você lê e tira sua conclusão.</p>
+  <div class="cont" id="cont"><small><i></i>Ao vivo · estimativa</small><b id="sal">R$ 0</b><p>É o que já foi pago de subsídio aos vereadores de Campinas desde a posse, em 1º de janeiro de 2025. Conta: 33 vereadores × R$ 17.800,00 por mês, valor oficial do <a href="https://transparencia.campinas.sp.leg.br/media/uploads/2026/07/20/quadro-de-cargos-2026-29-de-maio.pdf" target="_blank" rel="noopener">Quadro de Cargos 2026 da Câmara</a>. Não inclui 13º, férias nem gastos do gabinete.</p></div>
   <div class="stats" id="stats"></div>
   <div class="note"><b>Versão inicial.</b> Presença em sessão não aparece porque o sistema da Câmara não registra a presença de forma completa. No lugar, mostramos as votações com voto individual. Veja <a href="#transparencia">de onde vêm os números</a>.</div>
-</div>
+</div></div></div>
 
+<main class="wrap">
 <section id="bairro">
   <div class="kick">Comece por aqui</div>
   <h2>O que pediram pelo seu bairro?</h2>
@@ -155,6 +169,7 @@ footer{padding:36px 0 60px;border-top:1px solid var(--line);color:var(--mut);fon
     <div class="card"><h3>Presença</h3><p>Não calculamos. O registro de presença do SAPL de Campinas está incompleto em muitas sessões, e tratar isso como falta seria injusto.</p></div>
     <div class="card"><h3>Como conferimos</h3><p>Comparamos 5 vereadores com a pesquisa pública da Câmara em 20 dez 2026: os totais batem com diferença de até 0,5% (por exemplo, 1.531 contra 1.539 para um deles). Em 5 votações testadas, os votos somam exatamente o placar oficial. Contamos cada proposta uma só vez, mesmo quando o sistema a repete. Também lemos uma amostra de requerimentos, moções e projetos: foi assim que achamos pedidos de urgência e arquivamento que estavam sendo contados como cobrança, e corrigimos.</p></div>
     <div class="card"><h3>Gastos do gabinete</h3><p>Vêm do Portal da Transparência da Câmara, por vereador: folha de pessoal do gabinete (assessores), combustível, material de escritório e cópias impressas. Somamos desde janeiro de 2025. Quem assumiu depois tem valores menores só porque ficou menos tempo. Gasto alto ou baixo não diz, sozinho, se o trabalho é bom ou ruim.</p></div>
+    <div class="card"><h3>Salário dos vereadores</h3><p>O contador no topo é uma estimativa: 33 vereadores × R$ 17.800,00 por mês (subsídio fixado para 2025–2028, conforme o Quadro de Cargos 2026 da Câmara) desde 1º jan 2025. Usa a média de 30,4 dias por mês, não inclui 13º salário e férias, que a lei da Câmara também prevê, e não desconta licenças. O valor real pago está no Portal da Transparência da Câmara.</p></div>
     <div class="card"><h3>Pedido não é obra feita</h3><p>Um pedido é só um pedido. O sistema não diz se a Prefeitura atendeu.</p></div>
     <div class="card"><h3>Achou um erro?</h3><p>Abra a ficha oficial pelo link do crachá e compare. Se a Câmara corrigir o registro, o número muda na próxima coleta. Um robô volta à Câmara toda madrugada. Se a coleta vier incompleta ou estranha, o site fica com a última versão boa.</p></div>
   </div>
@@ -173,13 +188,21 @@ var RS=new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL',maximumFra
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function norm(s){return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")}
 var C=P.city,tot=C.mel+C.cob+C.hom+C.lei+C.out+(C.emp||0);
-document.getElementById("stats").innerHTML=[[tot,"propostas apresentadas na Câmara desde 1º jan 2025"],[C.mel,"pedidos de melhoria nos bairros"],[C.hom,"homenagens"],[C.lei,"propostas de lei"]].map(function(x){return '<div class="stat"><b>'+F.format(x[0])+'</b><span>'+x[1]+'</span></div>'}).join("");
+document.getElementById("stats").innerHTML=[[tot,"propostas apresentadas na Câmara desde 1º jan 2025"],[C.mel,"pedidos de melhoria nos bairros"],[C.hom,"homenagens"],[C.lei,"propostas de lei"]].map(function(x,i){return '<div class="stat" style="--cc:var(--c'+[3,1,6,4][i]+')"><b style="color:var(--cc)">'+F.format(x[0])+'</b><span>'+x[1]+'</span></div>'}).join("");
+// contador de salários (estimativa: 33 x subsídio, desde a posse)
+var SUB=17800,NV=33,T0=new Date("2025-01-01T00:00:00-03:00").getTime(),MS=365.25/12*864e5;
+var RS2=new Intl.NumberFormat("pt-BR",{style:"currency",currency:"BRL",minimumFractionDigits:2,maximumFractionDigits:2});
+var salEl=document.getElementById("sal");
+function tic(){salEl.textContent=RS2.format((Date.now()-T0)/MS*SUB*NV)}
+tic();var calmo=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;setInterval(tic,calmo?60000:200);
 document.getElementById("nvot").textContent=F.format(P.votac);
 document.getElementById("coleta").textContent="Dados da Câmara coletados em "+fd(P.coleta);
 // top 5
 var V=P.v.map(function(r){var g=r[6],v=r[7];return{id:r[0],n:r[1],pt:r[2],tit:r[3],ini:r[4],fim:r[5],g:g,tot:g[0]+g[1]+g[2]+g[3]+g[4]+(g[5]||0),v:v,reg:v[0]+v[1]+v[2]+v[3]}});
+var FP="https://sapl.campinas.sp.leg.br/media/sapl/public/parlamentar/";
+function foto(o,c){var f=P.F&&P.F[o.id];if(!f)return "";return '<img class="'+c+'" src="'+FP+encodeURI(f)+'" alt="Foto de '+esc(o.n)+'" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display=\'none\'">'}
 var s5=V.slice().sort(function(a,b){return b.tot-a.tot}).slice(0,5),mx=s5[0].tot;
-document.getElementById("top5").innerHTML=s5.map(function(o){return '<div class="bar"><span>'+esc(o.n)+' · '+esc(o.pt)+'</span><i><u style="width:'+(o.tot/mx*100)+'%"></u></i><em>'+F.format(o.tot)+'</em></div>'}).join("");
+document.getElementById("top5").innerHTML=s5.map(function(o){return '<div class="bar"><span>'+foto(o,"avs")+esc(o.n)+' · '+esc(o.pt)+'</span><i><u style="width:'+(o.tot/mx*100)+'%"></u></i><em>'+F.format(o.tot)+'</em></div>'}).join("");
 var cm=P.cat[0][1];
 document.getElementById("cats").innerHTML=P.cat.map(function(c){return '<div class="bar"><span>'+c[0]+'</span><i><u style="width:'+(c[1]/cm*100)+'%"></u></i><em>'+F.format(c[1])+'</em></div>'}).join("");
 // latest
@@ -205,9 +228,9 @@ function sortUI(){document.getElementById("sort").innerHTML=Object.keys(SORTS).m
 function badges(){var l=V.slice().sort(SORTS[cur][1]);document.getElementById("badges").innerHTML=l.map(function(o){
  var votou=o.v[0]+o.v[1]+o.v[2],base=o.reg;var few=base<30;
  var sit=o.tit?"":"Suplente · ";var per="Mandato "+fm(o.ini)+(o.fim.slice(0,4)==="2028"?" em diante":" a "+fm(o.fim));
- return '<article class="badge"><div><h3>'+esc(o.n)+'</h3><div class="pt">'+esc(o.pt)+' · '+sit+per+'</div></div>'+
+ return '<article class="badge"><div class="bh">'+foto(o,"avt")+'<div><h3>'+esc(o.n)+'</h3><div class="pt">'+esc(o.pt)+' · '+sit+per+'</div></div></div>'+
  '<div><div class="big">'+F.format(o.tot)+'</div><span class="pt">propostas desde a posse</span></div>'+
- '<div class="mini"><div><span>Pedidos de melhoria nos bairros</span><b>'+F.format(o.g[0])+'</b></div><div><span>Perguntas e cobranças</span><b>'+F.format(o.g[1])+'</b></div><div><span>Homenagens</span><b>'+F.format(o.g[2])+'</b></div><div><span>Propostas de lei</span><b>'+F.format(o.g[3])+'</b></div><div><span>Outros</span><b>'+F.format(o.g[4])+'</b></div><div><span>Emendas ao orçamento</span><b>'+F.format(o.g[5]||0)+'</b></div></div>'+
+ '<div class="mini"><div style="--cc:var(--c1)"><span class="k">Pedidos de melhoria nos bairros</span><b>'+F.format(o.g[0])+'</b></div><div style="--cc:var(--c2)"><span class="k">Perguntas e cobranças</span><b>'+F.format(o.g[1])+'</b></div><div style="--cc:var(--c3)"><span class="k">Homenagens</span><b>'+F.format(o.g[2])+'</b></div><div style="--cc:var(--c4)"><span class="k">Propostas de lei</span><b>'+F.format(o.g[3])+'</b></div><div style="--cc:var(--c5)"><span class="k">Outros</span><b>'+F.format(o.g[4])+'</b></div><div style="--cc:var(--c6)"><span class="k">Emendas ao orçamento</span><b>'+F.format(o.g[5]||0)+'</b></div></div>'+
  (few?'<p class="pt" style="margin:0">Poucas votações com voto registrado ('+base+'). Pode ser período curto no cargo ou afastamento; o sistema não explica.</p>':
  '<div class="mini"><div><span>Votou sim</span><b>'+F.format(o.v[0])+'</b></div><div><span>Votou não</span><b>'+F.format(o.v[1])+'</b></div><div><span>Abstenção</span><b>'+F.format(o.v[2])+'</b></div><div><span>Registrado como ausente</span><b>'+F.format(o.v[3])+'</b></div>'+(o.v[4]?'<div><span>Presidiu (não vota)</span><b>'+F.format(o.v[4])+'</b></div>':'')+'</div>')+
  gastos(o)+propostas(o)+
