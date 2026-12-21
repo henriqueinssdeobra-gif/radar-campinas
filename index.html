@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Radar Campinas — o que cada vereador fez</title>
 <meta name="claude:search" content="Painel cívico sobre os vereadores de Campinas-SP, com fundo branco e cartões arredondados. Mostra quantas propostas cada vereador apresentou (pedidos nos bairros, cobranças, homenagens, leis), como votou nas votações nominais e quais ruas recebem o mesmo pedido várias vezes. Tem busca por bairro. Parecido com um radar de transparência legislativa municipal.">
+<link rel="icon" type="image/svg+xml" href="img/icone.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Public+Sans:wght@400;600;700&display=swap">
 <style>
@@ -20,7 +21,11 @@ h1,h2,h3{margin:0}a{color:inherit}
 .wrap{max-width:1040px;margin:0 auto;padding:0 20px}
 .top{padding:18px 0;border-bottom:1px solid var(--line)}
 .top .wrap{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
-.brand{font:800 20px "Bricolage Grotesque",sans-serif;letter-spacing:-.01em}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink)}
+.brand svg{width:46px;height:46px;flex:none;border-radius:50%;box-shadow:0 0 0 2px var(--bg),0 0 0 3px var(--line)}
+.brand span{display:flex;flex-direction:column;line-height:1}
+.brand b{font:800 26px/1 "Bricolage Grotesque",sans-serif;letter-spacing:-.02em}
+.brand i{font:700 11.5px/1 "Public Sans",sans-serif;font-style:normal;letter-spacing:.42em;color:#e11d2e;margin-top:5px}
 .live{font-size:13px;color:var(--mut);display:flex;gap:8px;align-items:center}
 .dot{width:9px;height:9px;border-radius:50%;background:var(--acc)}
 .hero{padding:44px 0 28px}
@@ -98,7 +103,7 @@ footer{padding:36px 0 60px;border-top:1px solid var(--line);color:var(--mut);fon
 </style>
 
 <header class="top"><div class="wrap">
-  <div class="brand">Radar Campinas</div>
+  <a class="brand" href="./" aria-label="Radar Campinas"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#0b0b0c"/><circle cx="32" cy="32" r="21" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="1.6"/><circle cx="32" cy="32" r="11" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="1.6"/><path d="M32 32 L32 2 A30 30 0 0 1 58 17 Z" fill="#e11d2e" fill-opacity=".9"/><path d="M32 32 L32 2" stroke="#ff4d5a" stroke-width="2" stroke-linecap="round"/><circle cx="46" cy="21" r="4.2" fill="#fff" stroke="#e11d2e" stroke-width="2.4"/><circle cx="32" cy="32" r="2.6" fill="#fff"/></svg><span><b>RADAR</b><i>CAMPINAS</i></span></a>
   <div class="live"><span class="dot"></span><span id="coleta">Dados da Câmara coletados em 20 dez 2026</span></div>
 </div></header>
 

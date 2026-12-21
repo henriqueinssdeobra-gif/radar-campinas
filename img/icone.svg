@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Radar Campinas">
+<circle cx="32" cy="32" r="30" fill="#0b0b0c"/>
+<circle cx="32" cy="32" r="21" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="1.6"/>
+<circle cx="32" cy="32" r="11" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="1.6"/>
+<path d="M32 32 L32 2 A30 30 0 0 1 58 17 Z" fill="#e11d2e" fill-opacity=".9"/>
+<path d="M32 32 L32 2" stroke="#ff4d5a" stroke-width="2" stroke-linecap="round"/>
+<circle cx="46" cy="21" r="4.2" fill="#fff" stroke="#e11d2e" stroke-width="2.4"/>
+<circle cx="32" cy="32" r="2.6" fill="#fff"/>
+</svg>
