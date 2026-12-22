@@ -14,6 +14,7 @@ antes de fazer.
 - Repositório no GitHub: henriqueinssdeobra-gif/radar-campinas (público).
 - `index.html`: a página inteira (texto, cores, logo, contador).
 - `dados.json`: os números do site. O robô reescreve esse arquivo toda madrugada.
+- `scripts/prefeitura.py` e `prefeitura.json`: compras sem licitação da Prefeitura. Cita só empresas (CNPJ), nunca pessoa física, sempre com o aviso de que sem licitação não é irregularidade.
 - `scripts/coletar.py`: o programa que busca os dados na Câmara e classifica as propostas.
 - `.github/workflows/atualizar.yml`: o robô diário (roda às 03h17, horário de Brasília).
 - `img/`: logo e ícone (vermelho e preto).

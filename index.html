@@ -182,6 +182,21 @@ footer{padding:36px 0 60px;border-top:1px solid var(--line);color:var(--mut);fon
   <p class="sub" style="margin-top:14px" id="gnota"></p>
 </section>
 
+<section id="prefeitura" hidden>
+  <div class="kick">Prefeitura</div>
+  <h2>Compras sem licitação</h2>
+  <p class="sub">Quanto a Prefeitura pagou a empresas sem fazer licitação, desde janeiro de 2025.</p>
+  <div class="note" style="margin:0 0 18px"><b>Comprar sem licitação não é irregularidade.</b> A lei permite, por exemplo em emergência, compra de valor pequeno ou quando só há um fornecedor. O Radar não acusa nenhuma empresa nem servidor: só mostra onde vale olhar.</div>
+  <div class="stats" id="pstats"></div>
+  <h3 style="margin:30px 0 4px">Por secretaria e órgão</h3>
+  <p class="sub">Parte das compras de cada um feita sem licitação, comparada com a média dos outros. “1,5×” é 50% acima.</p>
+  <div class="gl" id="psec"></div>
+  <h3 style="margin:30px 0 10px">Empresas que receberam sem licitação</h3>
+  <input id="pq" type="search" placeholder="Buscar empresa ou secretaria" aria-label="Buscar empresa" autocomplete="off">
+  <div class="res" id="pemp"></div>
+  <p class="sub" style="margin-top:14px" id="pnota"></p>
+</section>
+
 <section id="transparencia">
   <div class="kick">Transparência</div>
   <h2>De onde vêm os números</h2>
@@ -194,15 +209,36 @@ footer{padding:36px 0 60px;border-top:1px solid var(--line);color:var(--mut);fon
     <div class="card"><h3>Gastos do gabinete</h3><p>Vêm do Portal da Transparência da Câmara, por vereador: folha de pessoal do gabinete (assessores), combustível, material de escritório e cópias impressas. Somamos desde janeiro de 2025. Quem assumiu depois tem valores menores só porque ficou menos tempo. Gasto alto ou baixo não diz, sozinho, se o trabalho é bom ou ruim.</p></div>
     <div class="card"><h3>Salário dos vereadores</h3><p>O contador no topo é uma estimativa: 33 vereadores × R$ 17.800,00 por mês (subsídio fixado para 2025–2028, conforme o Quadro de Cargos 2026 da Câmara) desde 1º jan 2025. Usa a média de 30,4 dias por mês, não inclui 13º salário e férias, que a lei da Câmara também prevê, e não desconta licenças. O valor real pago está no Portal da Transparência da Câmara.</p></div>
     <div class="card"><h3>Gasto acima da média</h3><p>Para cada item, dividimos o total gasto pelos meses em que o gabinete teve folha de pessoal e comparamos com a média por mês dos outros vereadores (quem tem menos de 6 meses fica de fora). “1,5×” quer dizer 50% acima. Destacamos a partir de 1,5×, uma régua nossa e igual para todos. Os meses dos itens que não são folha são os mesmos da folha, uma aproximação. Quem assumiu ou saiu no meio do mandato é comparado só pelo tempo que ficou. Gasto acima da média não prova erro nem abuso.</p></div>
+    <div class="card"><h3>Compras da Prefeitura</h3><p>Vêm dos <a href="https://campinas.sp.gov.br/secretaria/gestao-e-controle/pagina/dados-abertos" target="_blank" rel="noopener">dados abertos da Prefeitura</a>, pelos pagamentos feitos. Entram só compras e serviços pagos a quem tem CNPJ. Ficam de fora: pessoas físicas, Câmara, órgãos públicos, empresas municipais, água, energia, correios e bancos públicos. “Sem licitação” é o que o portal marca como dispensa, inexigibilidade ou compra direta. Pagamentos marcados como “não se aplica” entram no total, mas não contam como sem licitação. A lista de fora é feita pelo nome, então pode escapar algum caso.</p></div>
     <div class="card"><h3>Pedido não é obra feita</h3><p>Um pedido é só um pedido. O sistema não diz se a Prefeitura atendeu.</p></div>
     <div class="card"><h3>Achou um erro?</h3><p>Abra a ficha oficial pelo link do crachá e compare. Se a Câmara corrigir o registro, o número muda na próxima coleta. Um robô volta à Câmara toda madrugada. Se a coleta vier incompleta ou estranha, o site fica com a última versão boa.</p></div>
   </div>
 </section>
 </main>
 
-<footer><div class="wrap">Radar Campinas é um projeto independente, sem vínculo com a Câmara, com a Prefeitura ou com partido. Fontes: sapl.campinas.sp.leg.br e transparencia.campinas.sp.leg.br. Inspirado no formato do Radar de Hortolândia.</div></footer>
+<footer><div class="wrap">Radar Campinas é um projeto independente, sem vínculo com a Câmara, com a Prefeitura ou com partido. Fontes: sapl.campinas.sp.leg.br, transparencia.campinas.sp.leg.br e portal-transparencia.campinas.sp.gov.br. Inspirado no formato do Radar de Hortolândia.</div></footer>
 
 <script>
+fetch("prefeitura.json",{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(prefeitura).catch(function(){});
+function prefeitura(P){
+ var $=function(i){return document.getElementById(i)},F=new Intl.NumberFormat("pt-BR");
+ var R=new Intl.NumberFormat("pt-BR",{style:"currency",currency:"BRL",maximumFractionDigits:0});
+ var D=new Intl.NumberFormat("pt-BR",{minimumFractionDigits:1,maximumFractionDigits:1});
+ var M=["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"],a=P.ate.split("-"),ate=M[+a[1]-1]+" "+a[0];
+ function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+ function norm(s){return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")}
+ $("pstats").innerHTML=[[R.format(P.sem),"pagos a empresas sem licitação, de jan 2025 a "+ate],[D.format(P.sem/P.total*100)+"%","das compras e serviços analisados"],[F.format(P.n_emp),"empresas receberam sem licitação"]].map(function(x){return '<div class="stat"><b style="font-size:clamp(22px,3.4vw,30px)">'+x[0]+'</b><span>'+x[1]+'</span></div>'}).join("");
+ var S=P.sec.map(function(s){return{n:s[0],t:s[1],s:s[2],p:s[2]/s[1]}}),soma=S.reduce(function(t,x){return t+x.p},0);
+ S.forEach(function(x){var m=(soma-x.p)/(S.length-1);x.x=m>0?x.p/m:0});S.sort(function(a,b){return b.p-a.p});
+ var mx=S[0].p||1;
+ $("psec").innerHTML=S.map(function(x){var al=x.x>=1.5;return '<div class="gr'+(al?' alto':'')+'"><span class="nm">'+esc(x.n)+'<small>'+R.format(x.s)+' de '+R.format(x.t)+' · '+D.format(x.x)+'× a média</small></span><i><u style="width:'+Math.max(2,x.p/mx*100)+'%"></u></i><em>'+D.format(x.p*100)+'%</em></div>'}).join("");
+ function lista(){var t=norm($("pq").value.trim());var L=t?P.emp.filter(function(e){return norm(e[0]+" "+e[6]).indexOf(t)>-1}).slice(0,40):P.emp.slice(0,15);
+  $("pemp").innerHTML=L.length?L.map(function(e){var tp=[[e[3],"dispensa"],[e[4],"inexigibilidade"],[e[5],"compra direta"]].filter(function(z){return z[0]>0}).map(function(z){return z[1]}).join(", ");
+   return '<div class="row"><span><strong>'+esc(e[0])+'</strong><br><small style="color:var(--mut)">'+esc(tp)+' · '+F.format(e[2])+' pagamentos · principalmente '+esc(e[6])+'</small></span><b style="white-space:nowrap">'+R.format(e[1])+'</b></div>'}).join(""):'<div class="row"><span>Nenhuma empresa encontrada entre as '+F.format(P.emp.length)+' maiores.</span></div>'}
+ $("pq").addEventListener("input",lista);lista();
+ $("pnota").textContent="Mostrando as 15 maiores. A busca alcança as "+F.format(P.emp.length)+" maiores. Achou um erro? Confira no portal da Prefeitura.";
+ $("prefeitura").hidden=false;
+}
 fetch("dados.json",{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(iniciar).catch(function(){document.getElementById("stats").innerHTML='<div class="note">Não foi possível carregar os dados agora. Tente novamente em alguns minutos.</div>'});
 function iniciar(P){
 var F=new Intl.NumberFormat("pt-BR");var MES=["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];

@@ -12,3 +12,5 @@ Projeto independente, sem vínculo com a Câmara, a Prefeitura ou partido.
 Contagens: cada proposta é contada uma vez por autor (a API repete linhas).
 Presença não é calculada: o registro da Câmara é incompleto.
 Gastos de gabinete vêm do Portal da Transparência da Câmara (https://transparencia.campinas.sp.leg.br).
+
+`scripts/prefeitura.py` coleta os pagamentos da Prefeitura (dados abertos) e grava `prefeitura.json`, com as compras sem licitação.
