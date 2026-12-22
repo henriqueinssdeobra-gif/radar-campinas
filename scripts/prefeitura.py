@@ -8,7 +8,10 @@ Regras (iguais para todos):
 - só compras e serviços: modalidade 3390/4490, elementos 30, 32, 33, 35, 37, 39, 40, 51, 52;
 - sem o poder Legislativo;
 - só empresas e entidades com CNPJ (pessoa física nunca entra);
-- fora: órgãos públicos, empresas municipais, concessionárias de água/energia, correios e bancos públicos;
+- fora: órgãos públicos, empresas municipais, concessionárias de água/energia/gás, correios e bancos públicos;
+- microempreendedor individual conta nos totais, mas não aparece pelo nome;
+
+O portal não aceita conexão a partir do GitHub: rodar de um computador no Brasil.
 - "sem licitação" = tipo com DISPENSA, INEXIGIBILIDADE ou COMPRA DIRETA.
 """
 import datetime, html, json, os, re, sys, time, urllib.request
@@ -21,7 +24,9 @@ PUBLICO = re.compile(
     r"\bTRIBUNAL\b|\bMUNICIP(IO|IOS|AL)\b|\bPREFEITURA\b|\bSECRETARIA\b|RECEITA FEDERAL|\bMINIST[EÉ]RIO\b|"
     r"INSTITUTO NACIONAL|\bC[AÂ]MARA MUNICIPAL|ABASTECIMENTO DE [AÁ]GUA|\bSANASA\b|FOR[CÇ]A E LUZ|\bCPFL\b|"
     r"\bCORREIOS\b|IMPRENSA OFICIAL|CAIXA ECON[OÔ]MICA|BANCO DO BRASIL|\bSETEC\b|\bEMDEC\b|\bCAMPREV\b|"
-    r"ESTADO DE S[AÃ]O PAULO|UNIVERSIDADE ESTADUAL|FAZENDA DO ESTADO", re.I)
+    r"ESTADO DE S[AÃ]O PAULO|UNIVERSIDADE ESTADUAL|FAZENDA DO ESTADO|"
+    r"\bFUNAP\b|COMPANHIA DE G[AÁ]S|INFORMACOES DA PREVIDENCIA|AG[EÊ]NCIA PAULISTA DE PROMO", re.I)
+MEI = re.compile(r"^\d{2}\.?\d{3}\.?\d{3}\b|\b\d{11}\b")  # microempreendedor: nome de pessoa
 CREDOR = re.compile(r"^\s*(\d{2}\.\d{3}\.\d{3})/(\d{4}-\d{2})\s*-\s*(.+?)\s*$")
 
 
@@ -45,6 +50,7 @@ def resumir(linhas):
         raiz, _, nome = m.groups()
         if PUBLICO.search(nome):
             continue
+        mei = bool(MEI.search(nome))
         nome = re.sub(r"\s*\b\d{11}\b", "", nome)  # MEI traz CPF colado no nome
         v = float(x.get("ValorTransacao") or 0)
         tipo = limpo(x.get("TipoLicitacaoDesc"))
@@ -59,6 +65,7 @@ def resumir(linhas):
         sem += v
         d[1] += v
         e = emp.setdefault(raiz, {"n": nome, "v": 0.0, "q": 0, "d": 0.0, "i": 0.0, "c": 0.0, "s": {}})
+        e["mei"] = e.get("mei", False) or mei
         e["v"] += v
         e["q"] += 1
         e["i" if "INEXIG" in tipo.upper() else "d" if "DISPENSA" in tipo.upper() else "c"] += v
@@ -66,13 +73,17 @@ def resumir(linhas):
     secretarias = sorted(([n, round(t), round(x)] for n, (t, x) in sec.items() if t >= 1_000_000), key=lambda r: -r[1])
     # empresa: [nome, pago sem licitação, nº de pagamentos, dispensa, inexigibilidade, compra direta, principal secretaria]
     empresas = sorted(([e["n"], round(e["v"]), e["q"], round(e["d"]), round(e["i"]), round(e["c"]),
-                        max(e["s"], key=e["s"].get)] for e in emp.values() if e["v"] > 0), key=lambda r: -r[1])
+                        max(e["s"], key=e["s"].get)] for e in emp.values() if e["v"] > 0 and not e["mei"]), key=lambda r: -r[1])
     return {"total": round(total), "sem": round(sem), "nao_aplica": round(nao), "sec": secretarias,
-            "n_emp": len(empresas), "emp": empresas[:300]}
+            "n_emp": sum(1 for e in emp.values() if e["v"] > 0), "emp": empresas[:300]}
 
 
-def baixar(ano, mes):
-    u = f"{URL}&ano={ano}&mesinicio={mes}&mestermino={mes}&tipotr=pagamento"
+# O portal devolve vazio quando o último mês tem menos de 31 dias; por isso os pares.
+PERIODOS = [(1, 1), (2, 3), (4, 5), (6, 7), (8, 8), (9, 10), (11, 12)]
+
+
+def baixar(ano, mes, fim):
+    u = f"{URL}&ano={ano}&mesinicio={mes}&mestermino={fim}&tipotr=pagamento"
     for i in range(5):
         try:
             req = urllib.request.Request(u, headers={"User-Agent": "RadarCampinas/1.0 (+https://radarcampinas.org)"})
@@ -91,14 +102,18 @@ def main():
     hoje = datetime.date.today()
     linhas, ate = [], ""
     for ano in range(2025, hoje.year + 1):
-        for mes in range(1, (hoje.month if ano == hoje.year else 12) + 1):
-            j = baixar(ano, mes)
-            print(f"{mes:02d}/{ano}: {len(j)} pagamentos", flush=True)
-            atraso = (hoje.year - ano) * 12 + hoje.month - mes
-            if not j and atraso >= 2:
-                raise SystemExit(f"mês antigo veio vazio: {mes:02d}/{ano}")
-            if j:
-                ate = f"{ano}-{mes:02d}"
+        for mes, fim in PERIODOS:
+            if (ano, mes) > (hoje.year, hoje.month):
+                break
+            j = baixar(ano, mes, fim)
+            print(f"{mes:02d}-{fim:02d}/{ano}: {len(j)} pagamentos", flush=True)
+            meses = {(x.get("mesAno") or "")[:7] for x in j}
+            for m in range(mes, fim + 1):
+                chave = f"{ano}-{m:02d}"
+                if chave in meses:
+                    ate = max(ate, chave)
+                elif (hoje.year - ano) * 12 + hoje.month - m >= 2:
+                    raise SystemExit(f"mês antigo veio vazio: {chave}")
             linhas += j
     r = resumir(linhas)
     antigo = json.load(open(SAIDA, encoding="utf-8")) if os.path.exists(SAIDA) else None

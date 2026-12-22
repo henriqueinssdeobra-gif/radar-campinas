@@ -236,7 +236,7 @@ function prefeitura(P){
   $("pemp").innerHTML=L.length?L.map(function(e){var tp=[[e[3],"dispensa"],[e[4],"inexigibilidade"],[e[5],"compra direta"]].filter(function(z){return z[0]>0}).map(function(z){return z[1]}).join(", ");
    return '<div class="row"><span><strong>'+esc(e[0])+'</strong><br><small style="color:var(--mut)">'+esc(tp)+' · '+F.format(e[2])+' pagamentos · principalmente '+esc(e[6])+'</small></span><b style="white-space:nowrap">'+R.format(e[1])+'</b></div>'}).join(""):'<div class="row"><span>Nenhuma empresa encontrada entre as '+F.format(P.emp.length)+' maiores.</span></div>'}
  $("pq").addEventListener("input",lista);lista();
- $("pnota").textContent="Mostrando as 15 maiores. A busca alcança as "+F.format(P.emp.length)+" maiores. Achou um erro? Confira no portal da Prefeitura.";
+ $("pnota").textContent="Mostrando as 15 maiores. A busca alcança as "+F.format(P.emp.length)+" maiores. Dados da Prefeitura buscados em "+P.coleta.split("-").reverse().join("/")+"; esta parte não se atualiza sozinha. Achou um erro? Confira no portal da Prefeitura.";
  $("prefeitura").hidden=false;
 }
 fetch("dados.json",{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(iniciar).catch(function(){document.getElementById("stats").innerHTML='<div class="note">Não foi possível carregar os dados agora. Tente novamente em alguns minutos.</div>'});

@@ -46,19 +46,11 @@ jobs:
           done
           exit 1
 
-      # Prefeitura: se falhar ou vier estranho, fica o prefeitura.json anterior.
-      - name: Coletar compras da Prefeitura
-        id: prefeitura
-        timeout-minutes: 30
-        continue-on-error: true
-        run: python scripts/prefeitura.py
-
       - name: Guardar dados novos
         run: |
           git config user.name "radar-bot"
           git config user.email "radar-bot@users.noreply.github.com"
           git add dados.json
-          if [ -f prefeitura.json ]; then git add prefeitura.json; fi
           git diff --cached --quiet || (git commit -m "Dados de $(date -u +%F)" && git pull --rebase && git push)
 
       - name: Montar o site
@@ -76,7 +68,7 @@ jobs:
 
       # O site já foi publicado com a última versão boa; aqui só deixamos o aviso de falha.
       - name: Avisar se a coleta falhou
-        if: steps.coleta.outcome == 'failure' || steps.prefeitura.outcome == 'failure'
+        if: steps.coleta.outcome == 'failure'
         run: |
           echo "::error::A coleta falhou ou foi rejeitada. O site segue com a última versão boa."
           exit 1
