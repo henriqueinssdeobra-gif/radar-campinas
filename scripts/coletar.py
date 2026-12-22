@@ -138,9 +138,10 @@ def despesas(anos):
     """Despesas por vereador no Portal da Transparência. Devolve (G, ref) ou None.
 
     G: {id do vereador no SAPL: [pessoal do gabinete R$, combustível R$, material
-    de escritório R$, cópias (páginas)]}. ref: último mês com folha de gabinete.
+    de escritório R$, cópias (páginas), meses com folha]}. ref: último mês com folha de gabinete.
     """
     G, ref = {}, ""
+    meses = {}  # id -> {mês: folha do mês}: serve para contar os meses em que o gabinete teve gasto
 
     def soma(linhas, i, campo):
         for x in linhas:
@@ -152,11 +153,18 @@ def despesas(anos):
     for ano in anos:
         gab = get(f"{PORTAL}/recursos-humanos/despesas-com-funcionarios-por-gabinete/?ano={ano}")
         soma(gab, 0, "total_mes")
+        for x in gab:
+            sid = (x.get("vereador") or {}).get("idSAPL")
+            if sid:
+                m = meses.setdefault(sid, {})
+                k = x["data_referencia"][:7]
+                m[k] = m.get(k, 0.0) + float(x.get("total_mes") or 0)
         ref = max([ref] + [x["data_referencia"] for x in gab])
         soma(get(f"{desp}despesas-com-combustivel-por-vereador/filtro-por-vereador-ano/?ano={ano}"), 1, "custo_total")
         soma(get(f"{desp}despesas-com-material-de-escritorio-por-vereador/filtro-por-vereador-ano/?ano={ano}"), 2, "custo_total")
         soma(get(f"{desp}despesas-com-reprografia-por-vereador/filtro-por-vereador-ano/?ano={ano}"), 3, "quantidade")
-    return {k: [round(x) for x in v] for k, v in G.items()}, ref[:7]
+    # 5º valor: quantos meses o gabinete teve folha (base para comparar quem ficou menos tempo)
+    return {k: [round(x) for x in v] + [sum(1 for t in meses.get(k, {}).values() if t > 0)] for k, v in G.items()}, ref[:7]
 
 
 def main():
