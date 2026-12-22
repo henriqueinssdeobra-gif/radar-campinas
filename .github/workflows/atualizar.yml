@@ -34,6 +34,9 @@ jobs:
       # Se a coleta vier incompleta ou estranha, o script falha e NÃO muda dados.json.
       - name: Coletar dados da Câmara
         id: coleta
+        # Em mudança no site (push), publica com os dados já salvos; a coleta é a do horário diário ou manual.
+        if: github.event_name != 'push'
+        timeout-minutes: 100
         continue-on-error: true
         run: |
           for i in 1 2 3; do
@@ -46,6 +49,7 @@ jobs:
       # Prefeitura: se falhar ou vier estranho, fica o prefeitura.json anterior.
       - name: Coletar compras da Prefeitura
         id: prefeitura
+        timeout-minutes: 30
         continue-on-error: true
         run: python scripts/prefeitura.py
 
