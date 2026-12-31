@@ -17,6 +17,7 @@ antes de fazer.
 - `scripts/prefeitura.py` e `prefeitura.json`: compras sem licitação da Prefeitura. Cita só empresas (CNPJ), nunca pessoa física, sempre com o aviso de que sem licitação não é irregularidade.
 - `scripts/coletar.py`: o programa que busca os dados na Câmara e classifica as propostas.
 - `.github/workflows/atualizar.yml`: o robô diário (roda às 03h17, horário de Brasília).
+- `livro-negro.html`: o Livro Negro de Campinas (publicado a pedido do usuário). Usa dados abertos e, para decisões e investigações, reportagens com link. Não se atualiza sozinho.
 - `img/`: logo e ícone (vermelho e preto).
 - `README.md`: explicação curta do projeto.
 

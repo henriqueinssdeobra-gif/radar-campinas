@@ -56,7 +56,7 @@ jobs:
       - name: Montar o site
         run: |
           mkdir _site
-          cp index.html dados.json _site/ && cp -r img _site/
+          cp index.html livro-negro.html dados.json _site/ && cp -r img _site/
           if [ -f prefeitura.json ]; then cp prefeitura.json _site/; fi
 
       - uses: actions/configure-pages@v5
